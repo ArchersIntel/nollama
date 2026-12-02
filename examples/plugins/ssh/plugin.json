@@ -1,0 +1,6 @@
+{
+  "name": "ssh",
+  "version": "1.0.0",
+  "description": "Work on other computers over SSH: connect with your ~/.ssh keys and config, run commands (Linux, macOS or Windows), read and write files, copy files both ways, and drive interactive programs in a terminal.",
+  "main": "index.js"
+}

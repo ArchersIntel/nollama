@@ -1,0 +1,6 @@
+{
+  "name": "computer",
+  "version": "0.1.0",
+  "description": "Lets the model see your screen and use your mouse and keyboard (Windows). Asks before the first action in each chat. Stop it any time with Ctrl+Alt+Esc, or by pushing the mouse into the top-left corner of your screen.",
+  "main": "index.js"
+}

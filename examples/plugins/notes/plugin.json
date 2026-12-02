@@ -1,0 +1,7 @@
+{
+  "name": "notes",
+  "version": "0.1.0",
+  "description": "Example plugin: a small persistent notebook the model can save to and search. Shows tools, a dynamic system prompt, a bundled skill, plugin storage and hooks.",
+  "main": "index.js",
+  "mcpServers": {}
+}

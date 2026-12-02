@@ -1,0 +1,22 @@
+{
+  "name": "nollama",
+  "version": "0.1.0",
+  "description": "Desktop chat for local Ollama models with hackable tools, skills and plugins",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "dompurify": "^3.5.0",
+    "marked": "^18.2.1",
+    "pdfjs-dist": "^6.5.438",
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1"
+  }
+}

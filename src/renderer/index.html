@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'" />
+  <title>Nollama</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand"><span class="logo">◐</span> Nollama</div>
+        <button id="newChatBtn" class="icon-btn" title="New chat (Ctrl+N)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </button>
+      </div>
+      <nav id="chatList"></nav>
+      <div class="sidebar-bottom">
+        <button class="nav-btn" data-view="extensions">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M10 3h4v4h-4zM3 10h4v4H3zM17 10h4v4h-4zM10 17h4v4h-4zM12 7v10M7 12h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+          Extensions <span id="extCount" class="count"></span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.6"/></svg>
+          Settings
+        </button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <!-- Chat view -->
+      <section id="chatView" class="view active">
+        <div id="messages"></div>
+        <div id="empty" class="empty">
+          <div class="empty-logo">◐</div>
+          <h1>What can I help with?</h1>
+          <p class="muted" id="emptyHint"></p>
+        </div>
+        <div id="composerWrap">
+          <div id="slashMenu" class="slash-menu hidden"></div>
+          <div id="composer">
+            <div id="attachments"></div>
+            <div id="skillChip" class="skill-chip hidden"></div>
+            <textarea id="input" rows="1" placeholder="Send a message  ( / for skills )"></textarea>
+            <div class="composer-row">
+              <button id="attachBtn" class="icon-btn" title="Attach images">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7L10.2 18.7a1.7 1.7 0 0 1-2.4-2.4L15.5 8.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+              </button>
+              <select id="roleSelect" title="Role: which tools and skills this chat can use (edit roles in Settings)"></select>
+              <button id="folderBtn" class="folder-btn" title="Working folder for this chat: where it saves scripts and scratch files">
+                <svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+                <span id="folderName">No folder</span>
+              </button>
+              <button id="folderClear" class="icon-btn hidden" title="Stop using a working folder">
+                <svg viewBox="0 0 24 24" width="13" height="13"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <div class="model-pick">
+                <select id="modelSelect" title="Model"></select>
+                <span id="caps" class="caps"></span>
+              </div>
+              <span class="spacer"></span>
+              <span id="toolBadge" class="muted small"></span>
+              <button id="sendBtn" class="send-btn" title="Send (Enter)">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extensions view -->
+      <section id="extView" class="view">
+        <header class="view-head">
+          <div>
+            <h2>Extensions</h2>
+            <p class="muted small">Edit files in <a href="#" id="homeLink" class="mono"></a> — changes reload automatically.</p>
+          </div>
+          <div class="head-actions">
+            <button id="reloadBtn" class="btn">Reload</button>
+            <div class="dropdown">
+              <button id="newExtBtn" class="btn primary">New…</button>
+              <div id="newExtMenu" class="menu hidden">
+                <button data-kind="tool">Tool <span class="muted small">a single JS function</span></button>
+                <button data-kind="skill">Skill <span class="muted small">Markdown instructions</span></button>
+                <button data-kind="plugin">Plugin <span class="muted small">tools + skills + hooks</span></button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div id="extErrors"></div>
+        <div class="tabs" id="extTabs">
+          <button data-tab="tools" class="active">Tools</button>
+          <button data-tab="skills">Skills</button>
+          <button data-tab="plugins">Plugins</button>
+          <button data-tab="mcp">MCP servers</button>
+          <button data-tab="logs">Logs</button>
+        </div>
+        <div id="extBody" class="ext-body"></div>
+      </section>
+
+      <!-- Settings view -->
+      <section id="settingsView" class="view">
+        <header class="view-head"><h2>Settings</h2></header>
+        <form id="settingsForm" class="settings">
+          <div class="grid2">
+            <label>Ollama host <input name="ollamaHost" type="text" /></label>
+            <label class="check"><input name="ollamaEnabled" type="checkbox" /> Show Ollama models</label>
+          </div>
+          <label>System prompt <textarea name="systemPrompt" rows="5"></textarea></label>
+          <div class="grid2">
+            <label>Max tool steps per reply <input name="maxToolSteps" type="number" min="1" max="50" /></label>
+            <label>Tool timeout (ms) <input name="toolTimeoutMs" type="number" min="1000" step="1000" /></label>
+            <label>Temperature <span class="muted small">(blank = model default)</span><input name="temperature" type="number" step="0.05" min="0" max="2" /></label>
+            <label>Context length <span class="muted small">(blank = model default)</span><input name="numCtx" type="number" step="1024" min="512" /></label>
+            <label>Thinking
+              <select name="think"><option value="">Model default</option><option value="true">On</option><option value="false">Off</option></select>
+            </label>
+            <label>Tool loading <span class="muted small">(on demand saves context: the model opens a toolbox when it needs it)</span>
+              <select name="toolLoading"><option value="auto">Auto: on demand when there are more than 12 tools</option><option value="demand">Always on demand</option><option value="all">Send every tool with every message</option></select>
+            </label>
+          </div>
+          <div class="row"><button class="btn primary" type="submit">Save</button><span id="savedMsg" class="muted small"></span></div>
+        </form>
+
+        <section class="settings">
+          <div>
+            <h3 class="section-title">OpenAI-compatible providers</h3>
+            <p class="muted small">Any server with an OpenAI-style <span class="mono">/v1/chat/completions</span> API: LM Studio, llama.cpp, vLLM, OpenRouter, OpenAI and others. Their models appear in the model picker next to Ollama's. API keys are encrypted with Windows' protection for your user account.</p>
+          </div>
+          <div id="providerList"></div>
+          <div class="row">
+            <select id="providerPreset">
+              <option value="">Add provider…</option>
+              <option value="LM Studio|http://localhost:1234/v1">LM Studio (localhost:1234)</option>
+              <option value="llama.cpp|http://localhost:8080/v1">llama.cpp server (localhost:8080)</option>
+              <option value="vLLM|http://localhost:8000/v1">vLLM (localhost:8000)</option>
+              <option value="Ollama (OpenAI API)|http://127.0.0.1:11434/v1">Ollama via its OpenAI API</option>
+              <option value="OpenRouter|https://openrouter.ai/api/v1">OpenRouter</option>
+              <option value="OpenAI|https://api.openai.com/v1">OpenAI</option>
+              <option value="Custom|http://localhost:8000/v1">Custom…</option>
+            </select>
+            <span class="spacer"></span>
+            <span id="provSavedMsg" class="muted small"></span>
+            <button id="saveProvidersBtn" class="btn primary">Save providers</button>
+          </div>
+        </section>
+
+        <section class="settings">
+          <div>
+            <h3 class="section-title">Roles</h3>
+            <p class="muted small">A role focuses a chat on one kind of work. The model only gets the toolboxes you tick, and the skills you pick are loaded at the start, so small models stay on task. Choose a chat's role next to the model picker.</p>
+          </div>
+          <div id="roleList"></div>
+          <div class="row">
+            <button id="addRoleBtn" class="btn">Add role</button>
+            <span class="spacer"></span>
+            <span id="roleSavedMsg" class="muted small"></span>
+            <button id="saveRolesBtn" class="btn primary">Save roles</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+  <script src="../../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

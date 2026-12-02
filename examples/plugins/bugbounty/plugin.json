@@ -1,0 +1,6 @@
+{
+  "name": "bugbounty",
+  "version": "1.0.0",
+  "description": "Hacking companion for labs (TryHackMe, HTB) and bug bounties: engagement scope with a guard that refuses out-of-scope commands, a personal playbook of saved techniques and commands, and a findings log for reports.",
+  "main": "index.js"
+}

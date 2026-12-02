@@ -1,0 +1,6 @@
+{
+  "name": "coder",
+  "version": "1.0.0",
+  "description": "Coding tools for small projects: a project folder per chat, read, search, exact edits with undo, run commands and tests, and git diff.",
+  "main": "index.js"
+}

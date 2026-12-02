@@ -1,0 +1,6 @@
+{
+  "name": "pdf",
+  "version": "1.0.0",
+  "description": "Read PDFs visually: see whole pages, zoom into any part of a sheet, and search the text layer. Made for building plans and other drawings.",
+  "main": "index.js"
+}

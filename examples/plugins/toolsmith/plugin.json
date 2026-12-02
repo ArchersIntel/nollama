@@ -1,0 +1,6 @@
+{
+  "name": "toolsmith",
+  "version": "0.1.0",
+  "description": "Lets the model write, test, fix and delete its own tools. Every create, update and delete asks you first and shows the code. It can only change tools it created itself.",
+  "main": "index.js"
+}
