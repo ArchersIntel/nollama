@@ -36,6 +36,7 @@ const DEFAULT_CONFIG = {
   //   tools:     single tools picked by name, on top of the toolboxes
   //   skills:    loaded into the prompt from the start
   //   systemPrompt: replaces the global system prompt ('' = use the global one)
+  //   hosts:     the user's machines for this role, for the ssh plugin: [{ name, host: "user@host[:port]", key }]
   roles: DEFAULT_ROLES(),
   defaultRole: 'general',
 };
@@ -90,6 +91,7 @@ function getConfig() {
   cfg.roles = (Array.isArray(cfg.roles) ? cfg.roles : DEFAULT_ROLES()).map((r) => ({
     ...r,
     tools: Array.isArray(r.tools) ? r.tools : [],
+    hosts: Array.isArray(r.hosts) ? r.hosts : [], // [{ name, host: "user@host[:port]", key }] for the ssh plugin
     systemPrompt: r.systemPrompt != null ? r.systemPrompt : (builtins[r.id]?.systemPrompt || ''),
   }));
   return cfg;

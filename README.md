@@ -90,13 +90,24 @@ To add or edit a role, go to **Settings → Roles**. Each role has:
   - all tools, loaded on demand; or
   - only what you tick: whole toolboxes, or open a toolbox and tick single tools (e.g. all of `bugbounty`, but only `ssh_connect` and `ssh_run` from `ssh`).
 - **Skills to load at the start.**
+- **Remote hosts:** your machines for that role, each a name, `user@host[:port]` and an optional private key file (e.g. your Kali box for Pentester). In a chat with the role:
+  - the model is told them;
+  - `ssh_connect` with the name uses that user, address and key, with no `~/.ssh/config` entry needed;
+  - the bug-bounty scope guard treats them as your own boxes, not targets.
+
+  Host keys are still checked against `known_hosts`, and there are no passwords: use a key, or the ssh-agent for keys with a passphrase.
 
 **Duplicate** starts a new role from an existing one, and **Add role** starts from scratch.
 
 In `config.json` a role looks like this:
 
 ```json
-{ "id": "pentester", "name": "Pentester", "toolboxes": ["bugbounty"], "tools": ["ssh_connect", "ssh_run"], "skills": ["bugbounty-companion"], "systemPrompt": "…" }
+{
+  "id": "pentester", "name": "Pentester",
+  "toolboxes": ["bugbounty"], "tools": ["ssh_connect", "ssh_run"],
+  "skills": ["bugbounty-companion"], "systemPrompt": "…",
+  "hosts": [{ "name": "kali", "host": "user@192.168.1.50", "key": "C:\\Users\\you\\.ssh\\id_ed25519_kali" }]
+}
 ```
 
 `"toolboxes": null` means all tools.

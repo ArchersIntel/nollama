@@ -151,6 +151,9 @@ details.thinking .think-body { white-space: pre-wrap; border-left: 2px solid var
 .role-edit .tb > label { display: flex; gap: 6px; align-items: center; font-weight: 400; }
 .role-edit .tb details { margin: 2px 0 0 22px; }
 .role-edit .tb summary { cursor: pointer; }
+.role-edit .hosts { display: grid; gap: 6px; }
+.role-edit .host-row { display: grid; grid-template-columns: 1fr 1.6fr 2fr auto auto; gap: 6px; align-items: center; }
+.role-edit .host-row input { margin: 0; }
 .role-edit label.row { display: flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
 .role-edit .row.small { gap: 18px; }
 #modelSelect { border: 0; background: transparent; padding: 4px 6px; border-radius: 8px; color: var(--muted); max-width: 240px; cursor: pointer; }

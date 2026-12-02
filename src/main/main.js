@@ -184,6 +184,11 @@ function registerIpc() {
     const r = await dialog.showOpenDialog(win, { title: 'Working folder for this chat', defaultPath: start || undefined, properties: ['openDirectory', 'createDirectory'] });
     return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
   });
+  // An SSH private key for a role's remote host: returns the path (never reads the key), or null.
+  handle('dialog:pickKeyFile', async (start) => {
+    const r = await dialog.showOpenDialog(win, { title: 'SSH private key (not the .pub file)', defaultPath: start || path.join(require('os').homedir(), '.ssh'), properties: ['openFile', 'showHiddenFiles'] });
+    return r.canceled || !r.filePaths[0] ? null : r.filePaths[0].replace(/\.pub$/i, '');
+  });
   handle('dialog:pickImages', async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] });
     return r.canceled ? [] : r.filePaths.map((f) => ({ name: path.basename(f), data: fs.readFileSync(f).toString('base64') }));

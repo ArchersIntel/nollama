@@ -127,12 +127,14 @@ module.exports = {
 
   hooks: {
     // The scope guard. Runs before every tool call, whichever toolbox is loaded.
-    beforeToolCall(call) {
+    beforeToolCall(call, ctx) {
       const field = { ssh_run: 'command', ssh_terminal: 'input', code_run: 'command', run_command: 'command' }[call?.name];
       if (!field || !dir) return undefined;
       const text = String(call.args?.[field] || '');
       if (!text) return undefined;
-      const mine = ownHosts();
+      // Your own boxes: open SSH sessions, and the hosts set on the chat's role (e.g. your Kali).
+      const roleBoxes = (ctx?.role?.hosts || []).map((h) => String(h.host || '').replace(/^.*@/, '').replace(/:\d+$/, '').toLowerCase()).filter(Boolean);
+      const mine = [...ownHosts(), ...roleBoxes];
       const targets = extractTargets(text).filter((t) => !isSafe(t, mine));
       if (!targets.length) return undefined;
       const eng = active();

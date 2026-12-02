@@ -796,6 +796,17 @@ function renderRoles() {
       <div class="boxes">
         ${skills.map((s) => `<label title="${esc(s.description)}"><input type="checkbox" data-skill="${esc(s.name)}" ${(r.skills || []).includes(s.name) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('') || '<span class="muted small">No skills installed.</span>'}
       </div>
+      <div class="small muted">Remote hosts <span class="muted">(your machines for this role, e.g. your Kali box; the model connects to them by name with the ssh tools)</span></div>
+      <div class="hosts">
+        ${(r.hosts || []).map((h, j) => `<div class="host-row" data-host="${j}">
+          <input data-h="name" placeholder="name, e.g. kali" value="${esc(h.name || '')}">
+          <input data-h="host" placeholder="user@host or user@host:port" value="${esc(h.host || '')}">
+          <input data-h="key" placeholder="private key file (optional)" value="${esc(h.key || '')}">
+          <button class="btn sm" data-a="key" title="Choose the private key file">Key…</button>
+          <button class="btn sm" data-a="delhost" title="Remove this host">×</button>
+        </div>`).join('')}
+        <div><button class="btn sm" data-a="addhost">Add host</button></div>
+      </div>
       ${r.prompt ? `<label class="small">Extra instructions <span class="muted">(older setting, added after the prompt; clear it to remove)</span><textarea data-f="prompt">${esc(r.prompt)}</textarea></label>` : ''}`;
     el.querySelector('[data-f=name]').addEventListener('input', (e) => { r.name = e.target.value; roleDirty(); });
     el.querySelector('[data-f=systemPrompt]').addEventListener('input', (e) => { r.systemPrompt = e.target.value; roleDirty(); });
@@ -823,8 +834,20 @@ function renderRoles() {
       roleDirty();
     }));
     el.querySelector('[data-a=remove]')?.addEventListener('click', () => { roleDraft.splice(i, 1); renderRoles(); roleDirty(); });
+    // Remote hosts
+    r.hosts ||= [];
+    el.querySelectorAll('.host-row').forEach((row) => {
+      const h = r.hosts[Number(row.dataset.host)];
+      row.querySelectorAll('[data-h]').forEach((inp) => inp.addEventListener('input', () => { h[inp.dataset.h] = inp.value.trim(); roleDirty(); }));
+      row.querySelector('[data-a=key]').addEventListener('click', async () => {
+        const f = await api.pickKeyFile(h.key || undefined);
+        if (f) { h.key = f; row.querySelector('[data-h=key]').value = f; roleDirty(); }
+      });
+      row.querySelector('[data-a=delhost]').addEventListener('click', () => { r.hosts.splice(Number(row.dataset.host), 1); renderRoles(); roleDirty(); });
+    });
+    el.querySelector('[data-a=addhost]').addEventListener('click', () => { r.hosts.push({ name: '', host: '', key: '' }); renderRoles(); roleDirty(); });
     el.querySelector('[data-a=dup]').addEventListener('click', () => {
-      roleDraft.splice(i + 1, 0, { ...r, id: '', name: `${r.name} (copy)`, toolboxes: Array.isArray(r.toolboxes) ? [...r.toolboxes] : null, tools: [...r.tools], skills: [...(r.skills || [])] });
+      roleDraft.splice(i + 1, 0, { ...r, id: '', name: `${r.name} (copy)`, toolboxes: Array.isArray(r.toolboxes) ? [...r.toolboxes] : null, tools: [...r.tools], skills: [...(r.skills || [])], hosts: (r.hosts || []).map((h) => ({ ...h })) });
       renderRoles();
       roleDirty();
     });
@@ -833,7 +856,7 @@ function renderRoles() {
 }
 function roleDirty() { $('#roleSavedMsg').textContent = 'Unsaved changes'; }
 $('#addRoleBtn').addEventListener('click', () => {
-  roleDraft.push({ id: '', name: 'New role', toolboxes: [], tools: [], skills: [], systemPrompt: '' });
+  roleDraft.push({ id: '', name: 'New role', toolboxes: [], tools: [], skills: [], systemPrompt: '', hosts: [] });
   renderRoles();
   roleDirty();
 });
@@ -843,7 +866,11 @@ $('#saveRolesBtn').addEventListener('click', async () => {
     let id = r.id || roleSlug(r.name);
     while (used.has(id)) id += '-2';
     used.add(id);
-    const role = { id, name: r.name.trim() || id, toolboxes: Array.isArray(r.toolboxes) ? r.toolboxes : null, tools: Array.isArray(r.toolboxes) ? r.tools || [] : [], skills: r.skills || [], systemPrompt: r.systemPrompt || '' };
+    const role = {
+      id, name: r.name.trim() || id, toolboxes: Array.isArray(r.toolboxes) ? r.toolboxes : null, tools: Array.isArray(r.toolboxes) ? r.tools || [] : [],
+      skills: r.skills || [], systemPrompt: r.systemPrompt || '',
+      hosts: (r.hosts || []).filter((h) => h.name && h.host).map((h) => ({ name: h.name, host: h.host, ...(h.key ? { key: h.key } : {}) })),
+    };
     if (r.prompt?.trim()) role.prompt = r.prompt;
     return role;
   });
@@ -855,7 +882,7 @@ $('#saveRolesBtn').addEventListener('click', async () => {
 });
 
 function fillSettings() {
-  roleDraft = (state.config.roles || []).map((r) => ({ ...r, toolboxes: Array.isArray(r.toolboxes) ? [...r.toolboxes] : null, tools: [...(r.tools || [])], skills: [...(r.skills || [])] }));
+  roleDraft = (state.config.roles || []).map((r) => ({ ...r, toolboxes: Array.isArray(r.toolboxes) ? [...r.toolboxes] : null, tools: [...(r.tools || [])], skills: [...(r.skills || [])], hosts: (r.hosts || []).map((h) => ({ ...h })) }));
   renderRoles();
   $('#roleSavedMsg').textContent = '';
   const f = $('#settingsForm');

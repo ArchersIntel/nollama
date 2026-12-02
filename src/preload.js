@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('nollama', {
   scaffold: invoke('ext:scaffold'),
   pickImages: invoke('dialog:pickImages'),
   pickFolder: invoke('dialog:pickFolder'),
+  pickKeyFile: invoke('dialog:pickKeyFile'),
   onChatEvent: on('chat:event'),
   onConfirm: on('chat:confirm'),
   onExtChanged: on('ext:changed'),

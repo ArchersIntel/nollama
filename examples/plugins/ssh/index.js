@@ -255,8 +255,17 @@ function openTerminal(s) {
 
 // ---------- connecting ----------
 
+// Hosts set on the chat's role (Settings → Roles → Remote hosts): [{ name, host: "user@host[:port]", key }].
+function roleHosts(ctx) {
+  return (ctx?.role?.hosts || []).filter((h) => h && h.name && h.host);
+}
+const describeRoleHost = (h) => `${h.name}: ${h.host}${h.key ? ` (key ${path.basename(h.key)})` : ''}`;
+
 async function connect(ctx, target, opts) {
   const Client = ssh2(ctx);
+  // A host named on the role wins: its user@host[:port] and key file apply.
+  const rh = roleHosts(ctx).find((h) => [h.name, h.host].some((x) => x.toLowerCase() === String(target || '').trim().toLowerCase()));
+  if (rh) { target = rh.host; if (rh.key && !opts.keyFile) opts.keyFile = rh.key; }
   let alias = String(target || '').trim();
   let user = opts.user, port = opts.port;
   const at = alias.lastIndexOf('@');
@@ -383,8 +392,9 @@ async function connect(ctx, target, opts) {
     s.cwd = s.cwd || s.home;
     s.about = lines.slice(0, -1).join('\n');
   }
-  let name = alias, n = 2;
-  while (G.sessions.has(name) && G.sessions.get(name).alive) name = `${alias}-${n++}`;
+  const base = rh ? rh.name : alias; // a role host's session is named after it ("kali")
+  let name = base, n = 2;
+  while (G.sessions.has(name) && G.sessions.get(name).alive) name = `${base}-${n++}`;
   s.name = name;
   G.sessions.set(name, s);
   return s;
@@ -399,29 +409,32 @@ const ok = (s) => (s.alive ? s : null);
 // ---------- tools ----------
 
 module.exports = {
-  systemPrompt() {
+  systemPrompt(ctx) {
     const open = [...G.sessions.values()].filter(ok);
-    if (!open.length) return 'You can work on other computers over SSH with the ssh_* tools. Load the "remote-machines" skill first.';
-    return `Open SSH sessions:\n${open.map((s) => `- ${describe(s)}`).join('\n')}`;
+    const mine = roleHosts(ctx);
+    const hosts = mine.length ? `\nThe user's machines for this role (connect with ssh_connect and the name): ${mine.map((h) => `${h.name} (${h.host})`).join('; ')}.` : '';
+    if (!open.length) return `You can work on other computers over SSH with the ssh_* tools. Load the "remote-machines" skill first.${hosts}`;
+    return `Open SSH sessions:\n${open.map((s) => `- ${describe(s)}`).join('\n')}${hosts}`;
   },
 
   tools: [
     {
       name: 'ssh_hosts',
-      description: 'List the SSH hosts set up in ~/.ssh/config and the sessions that are open now.',
+      description: "List the user's SSH hosts: those set on this chat's role, those in ~/.ssh/config, and the sessions open now.",
       parameters: { type: 'object', properties: {} },
-      run() {
+      run(_args, ctx) {
+        const mine = roleHosts(ctx).map((h) => `- ${describeRoleHost(h)}`);
         const hosts = namedHosts().map((h) => {
           const c = hostConfig(h);
           return `- ${h}: ${c.user ? `${c.user}@` : ''}${c.hostname || h}${c.port ? `:${c.port}` : ''}`;
         });
         const open = [...G.sessions.values()].filter(ok).map((s) => `- ${describe(s)}`);
-        return `Hosts in ~/.ssh/config:\n${hosts.join('\n') || '(none: connect with user@hostname instead)'}\n\nOpen sessions:\n${open.join('\n') || '(none)'}`;
+        return `${mine.length ? `Hosts for this role (use these first):\n${mine.join('\n')}\n\n` : ''}Hosts in ~/.ssh/config:\n${hosts.join('\n') || '(none)'}\n\nOpen sessions:\n${open.join('\n') || '(none)'}`;
       },
     },
     {
       name: 'ssh_connect',
-      description: 'Open an SSH session to a computer: a host name from ~/.ssh/config, or user@hostname[:port]. Uses this computer\'s SSH keys. Returns what kind of machine it is.',
+      description: 'Open an SSH session to a computer: a host name set on this role or in ~/.ssh/config, or user@hostname[:port]. Uses this computer\'s SSH keys. Returns what kind of machine it is.',
       confirm: true,
       parameters: {
         type: 'object',
