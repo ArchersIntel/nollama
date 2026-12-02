@@ -2,6 +2,7 @@
   "name": "nollama",
   "version": "0.1.0",
   "description": "Desktop chat for local Ollama models with hackable tools, skills and plugins",
+  "license": "MIT",
   "main": "src/main/main.js",
   "private": true,
   "scripts": {

@@ -343,3 +343,7 @@ Tools and plugins run as ordinary Node code with your user's permissions. Only i
 - [start.bat](start.bat): launcher
 - [src/main/scaffold.js](src/main/scaffold.js): "New…" templates
 - [src/renderer/](src/renderer/): the UI (plain HTML/CSS/JS, no build step)
+
+## License
+
+[MIT](LICENSE)
